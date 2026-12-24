@@ -19,7 +19,7 @@ Each stage is an owned package with a narrow contract, so the pure-logic stages
 | `js` | JavaScript execution via [goja](https://github.com/dop251/goja) bound to a minimal real DOM, with `fetch()`/XHR and read-back of real laid-out geometry (`getBoundingClientRect`, `offset*`, `getComputedStyle`). |
 | `paint` | Rasterises the box tree to `*image.RGBA` — AA text (real bold + italic), gradients, border-radius, box-shadow, opacity, images and SVG; also provides the real `Measurer` backed by go-opentype faces. |
 | `engine` (root) | The public API — `Fetch`, `Render`, `Screenshot`, `RenderHTML`, `RenderWithLinks`, `RenderInfo` — the settle-then-render loop, image + SVG sub-resource loading, and the anchor click hit-map. |
-| `cmd/render` | A single-binary CLI: `render -url URL -out shot.png -w 1024 -h 768` (or `-file page.html`). |
+| `cmd/render` | A single-binary CLI: `render -url URL -out shot.png -w 1024 -h 768` (or `-file page.html`). `-js-timeout`, `-live` and the `-max-…-mib` flags [raise its limits]({{< relref "_index.md#quickstart" >}}) for a page you trust. |
 
 ## The `Measurer` seam {#the-measurer-seam}
 
