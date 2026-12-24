@@ -77,6 +77,10 @@ rate-limited image thumbnails.
   and 500 are their own weights); the `font` shorthand (v0.45.11). The `render`
   CLI with `-file` uses the file's directory as its base, so a relative
   `@font-face` font beside it loads.
+- **OpenType features** (engine v0.53.0): `font-variant-numeric` and
+  `font-feature-settings` apply to measurement, raster painting and PDF output,
+  so a line is laid out at the width it is painted at. The font must define the
+  feature.
 - **Images**: `<img>` over http(s) + `data:` (PNG/JPEG) and **SVG** (oksvg/rasterx)
   via `<img *.svg>`, `data:image/svg+xml` and inline `<svg>`.
 - **JavaScript**: page scripts run via [goja](https://github.com/dop251/goja)
@@ -94,7 +98,9 @@ rate-limited image thumbnails.
   ServiceWorker. It lives in memory for one render, up to 1000 caches, 1000
   entries and 256 MiB in all.
 - **Canvas 2D**: paths, `fill`, `fillRect`, `clearRect` and `fillStyle`;
-  `createImageData(width, height)` and `putImageData` (engine v0.52.0).
+  `createImageData(width, height)` and `putImageData` (engine v0.52.0). Setting
+  `width` or `height`, even to the same size, clears the canvas and returns its
+  2D context to the default state (engine v0.52.4).
 
 ## Not supported yet (stated, not hidden) {#not-supported-yet-stated-not-hidden}
 
@@ -106,6 +112,9 @@ rate-limited image thumbnails.
 - `::before`/`::after` take strings, `counter()` and `counters()`; `attr()`,
   `url()` and the quote keywords are not supported, nor is `@counter-style` or
   `list-style-image`. A form control's own `::before`/`::after` is not drawn.
+- An OpenType feature is on or off: a `font-feature-settings` value above 1, which
+  picks one of several alternates, only turns it on. The `font-variant` shorthand
+  is not read, and the `ch` unit measures "0" without these features.
 - A page reloaded through a ServiceWorker is replayed once at most. If one of its
   scripts declares a top-level `const`, `let` or `class`, the second pass fails
   with "already been declared". A ServiceWorker's scope is reported, not enforced.
