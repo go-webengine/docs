@@ -93,6 +93,9 @@ them (engine v0.52.0):
 | `-max-wasm-module-mib` | size of one WebAssembly module, in MiB | `32` |
 | `-max-wasm-memory-mib` | size of one WebAssembly memory, in MiB | `16` |
 
+A `fetch()` whose response is too large rejects. Heap growth past its limit stops
+the scripts, and the page is rendered as it was before they ran.
+
 `-live` keeps running timers and workers until `-js-timeout`, instead of stopping
 once the page is stable.
 

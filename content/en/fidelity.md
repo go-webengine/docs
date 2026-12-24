@@ -109,9 +109,13 @@ rate-limited image thumbnails.
 - A page reloaded through a ServiceWorker is replayed once at most. If one of its
   scripts declares a top-level `const`, `let` or `class`, the second pass fails
   with "already been declared". A ServiceWorker's scope is reported, not enforced.
+- A ServiceWorker's `fetch` event fires only for that reload, and the scripts run
+  again only if the response carries the COOP and COEP headers that isolate the
+  page. Images, stylesheets, scripts and `fetch()` calls never go through the
+  worker, so offline content served by one is not available.
 - `Cache.add`, `addAll`, `keys` and `matchAll` are not implemented.
 - Canvas 2D has no `stroke()`, gradients, `drawImage`, `getImageData`,
-  `toDataURL`, transforms or text. `getContext("webgl")` returns `null`.
+  `toDataURL`, `save`/`restore`, transforms or text. `getContext("webgl")` returns `null`.
 - Rate-limited image hosts (Wikimedia) answer some requests with HTTP 429. The
   engine retries them and the renders are identical, but each retry adds about two
   seconds to that page.
