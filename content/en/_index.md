@@ -155,5 +155,6 @@ crash or unbounded allocation).
 
 - Source: <https://github.com/go-webengine/engine>
 - Remote-browser service: <https://github.com/go-webengine/browserproxy>
+- Desktop browser: <https://github.com/go-webengine/browser>
 - Landing: <https://go-webengine.github.io/>
 - License: BSD-3-Clause
