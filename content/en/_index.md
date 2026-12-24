@@ -81,6 +81,24 @@ go run github.com/go-webengine/engine/cmd/render \
   -url https://example.com/ -out out.png -w 1024 -h 768
 ```
 
+The CLI's default limits protect the host from an untrusted page, and a large
+WebAssembly application does not start under them. For a page you trust, raise
+them (engine v0.52.0):
+
+| Flag | Limits | Default |
+| --- | --- | --- |
+| `-js-timeout` | time the page's scripts may run, within `-timeout` | `5s` |
+| `-max-response-mib` | size of one `fetch()` response, in MiB | `8` |
+| `-max-heap-mib` | heap growth while scripts run, in MiB | `768` |
+| `-max-wasm-module-mib` | size of one WebAssembly module, in MiB | `32` |
+| `-max-wasm-memory-mib` | size of one WebAssembly memory, in MiB | `16` |
+
+A `fetch()` whose response is too large rejects. Heap growth past its limit stops
+the scripts, and the page is rendered with the changes they had already made.
+
+`-live` keeps running timers and workers until `-js-timeout`, instead of stopping
+once the page is stable.
+
 ## Security {#security}
 
 The engine fetches every resource a page names: images, stylesheets, fonts,
@@ -107,7 +125,11 @@ capped, each confirmed live against a synthetic reproduction:
   real memory from a few lines of ordinary-looking script. `cloneNode` and
   the HTML→DOM conversion shared by `Parse`/`ParseFragment`/`innerHTML` now
   cap total node count per call; the rendered canvas is capped by pixel
-  count.
+  count. One `<canvas>` bitmap or `ImageData` is limited to 67,108,864 pixels
+  (8192×8192), per bitmap and not in total (engine v0.52.0).
+- **Scripts that never return**: a page script, listener, Worker or ServiceWorker
+  stops when its script budget (`Engine.JSTimeout`) runs out, or when the
+  caller's context is cancelled (engine v0.52.0).
 - **Unresponsive render on ordinary content**: a real, non-malicious page
   with several `background-repeat` sections could take over a minute to
   paint — each stamped pixel went through an interface call that both

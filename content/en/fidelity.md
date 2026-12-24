@@ -85,6 +85,16 @@ rate-limited image thumbnails.
   loop re-cascades and re-lays-out after scripts mutate the DOM (including
   dynamically injected `<script>`/`<style>`/`<link>`), to a bounded fixpoint. The
   same JS-settled DOM drives the click hit-map.
+- **Pages that reload themselves through a ServiceWorker** (engine v0.52.0): the
+  `coi-serviceworker` pattern registers a ServiceWorker, waits for
+  `controllerchange` and reloads to become `crossOriginIsolated`. The page's
+  scripts then run once more, in the same document and global scope.
+- **Cache Storage** (engine v0.52.0): `caches.open`/`has`/`keys`/`delete`/`match`
+  and `Cache.put`/`match`/`delete`, shared by a page, its Workers and its
+  ServiceWorker. It lives in memory for one render, up to 1000 caches, 1000
+  entries and 256 MiB in all.
+- **Canvas 2D**: paths, `fill`, `fillRect`, `clearRect` and `fillStyle`;
+  `createImageData(width, height)` and `putImageData` (engine v0.52.0).
 
 ## Not supported yet (stated, not hidden) {#not-supported-yet-stated-not-hidden}
 
@@ -96,6 +106,16 @@ rate-limited image thumbnails.
 - `::before`/`::after` take strings, `counter()` and `counters()`; `attr()`,
   `url()` and the quote keywords are not supported, nor is `@counter-style` or
   `list-style-image`. A form control's own `::before`/`::after` is not drawn.
+- A page reloaded through a ServiceWorker is replayed once at most. If one of its
+  scripts declares a top-level `const`, `let` or `class`, the second pass fails
+  with "already been declared". A ServiceWorker's scope is reported, not enforced.
+- A ServiceWorker's `fetch` event fires only for that reload, and the scripts run
+  again only if the response carries the COOP and COEP headers that isolate the
+  page. Images, stylesheets, scripts and `fetch()` calls never go through the
+  worker, so offline content served by one is not available.
+- `Cache.add`, `addAll`, `keys` and `matchAll` are not implemented.
+- Canvas 2D has no `stroke()`, gradients, `drawImage`, `getImageData`,
+  `toDataURL`, `save`/`restore`, transforms or text. `getContext("webgl")` returns `null`.
 - Rate-limited image hosts (Wikimedia) answer some requests with HTTP 429. The
   engine retries them and the renders are identical, but each retry adds about two
   seconds to that page.
