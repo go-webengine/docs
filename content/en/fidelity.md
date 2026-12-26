@@ -44,6 +44,16 @@ rate-limited image thumbnails.
   fit-content`), `position`
   (relative/absolute/fixed/sticky), margin collapsing, greedy word-wrap, multi-column
   layout.
+- **Size of images and canvases** (engine v0.55.0): a `<canvas>` is laid out at the
+  size its attributes give its bitmap, 300×150 by default. A `display:block`
+  image or canvas with an auto width uses its natural width, so `margin:auto`
+  centres it, and its padding, borders, `box-sizing`, `min-width` and `max-width`
+  count. It gets that same size as a float, a flex or grid item, an absolute box
+  or in a table cell.
+- **Table rows** (engine v0.55.1): a cell whose `height` is smaller than its
+  content makes the row grow, instead of running over the next one.
+- **Block-level form controls** (engine v0.55.1): a control with a set width or
+  height fits the content box of its element.
 - **Effects and lists**: `translate`/`rotate`, `filter`, `backdrop-filter`,
   `mask-image` (a single `url()` mask). `ul`/`ol` list markers are generated in
   layout as a `::marker` box, so every backend gets them as text (the raster
@@ -109,6 +119,14 @@ rate-limited image thumbnails.
   and `skew` are not supported. SVG has no `<filter>`/`<mask>`/`<pattern>`/
   `<text>`/embedded `<image>`, and a per-page image budget caps very icon-heavy
   pages.
+- The padding and borders of an *inline* image or canvas take no room in the
+  line, and its percentage height is treated as `auto`. `min-height` and
+  `max-height` do not change the size of an image or canvas, except where a flex
+  row stretches it.
+- `aspect-ratio` does not accept `auto <ratio>` or math functions such as
+  `calc()`, and applies to the content box even with `box-sizing: border-box`.
+- An *inline* form control resolves a percentage height against the width of its
+  container.
 - `::before`/`::after` take strings, `counter()` and `counters()`; `attr()`,
   `url()` and the quote keywords are not supported, nor is `@counter-style` or
   `list-style-image`. A form control's own `::before`/`::after` is not drawn.
