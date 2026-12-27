@@ -54,6 +54,10 @@ rate-limited image thumbnails.
   content makes the row grow, instead of running over the next one.
 - **Block-level form controls** (engine v0.55.1): a control with a set width or
   height fits the content box of its element.
+- **Effects on block-level pictures and form controls** (engine v0.55.15):
+  `filter`, `position: relative` offsets and translucent backgrounds and borders
+  are applied once. Earlier versions applied them to the box and again to the
+  picture or control inside it.
 - **Effects and lists**: `translate`/`rotate`, `filter`, `backdrop-filter`,
   `mask-image` (a single `url()` mask). `ul`/`ol` list markers are generated in
   layout as a `::marker` box, so every backend gets them as text (the raster
@@ -115,10 +119,12 @@ rate-limited image thumbnails.
   for the element it is set on, so table rows set on a `<tbody>` and shapes set
   on an `<svg>` are kept. Reading `innerHTML` back gives the text of `<style>`
   and `<script>` as written, without turning `<` into `&lt;` or `&` into `&amp;`.
-  A `<style>` inside an `<svg>` is still escaped, as the HTML standard asks.
+  A `<style>` or `<script>` inside an `<svg>` is still escaped, as the HTML
+  standard asks.
 - **`outerHTML` and `insertAdjacentHTML`** (engine v0.55.14): setting `outerHTML`
   replaces the element with the parsed text, and throws a
-  `NoModificationAllowedError` on the root element. `insertAdjacentHTML` throws
+  `NoModificationAllowedError` on the root element. On an element without a
+  parent it does nothing. `insertAdjacentHTML` throws
   the same error when asked to insert beside the root element or beside an
   element without a parent, and a `SyntaxError` for an unknown position. A
   `MutationObserver` receives a record for both.
@@ -162,7 +168,8 @@ rate-limited image thumbnails.
   nodes added to or removed from the root itself. `attachShadow({mode: "closed"})`
   gives an open root.
 - A `MutationObserver` receives no record when a script sets the `innerHTML` or the
-  `textContent` of an element.
+  `textContent` of an element, nor when it sets the `textContent` of a text node,
+  even with `characterData`.
 - `composedPath()` is empty for every event.
 - Nested rules in stylesheets are not supported, nor are `:has()` arguments that
   combine several elements, such as `:has(ul > li)`. In a stylesheet inside a
