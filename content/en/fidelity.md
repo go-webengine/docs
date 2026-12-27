@@ -55,9 +55,9 @@ rate-limited image thumbnails.
 - **Block-level form controls** (engine v0.55.1): a control with a set width or
   height fits the content box of its element.
 - **Effects on block-level pictures and form controls** (engine v0.55.15):
-  `filter`, `position: relative` offsets and translucent backgrounds and borders
-  are applied once. Earlier versions applied them to the box and again to the
-  picture or control inside it.
+  `filter` on a picture, `position: relative` and `sticky` offsets on both, and
+  the background and border of a control are applied once. Earlier versions
+  applied them to the box and again to its content.
 - **Effects and lists**: `translate`/`rotate`, `filter`, `backdrop-filter`,
   `mask-image` (a single `url()` mask). `ul`/`ol` list markers are generated in
   layout as a `::marker` box, so every backend gets them as text (the raster
@@ -168,8 +168,8 @@ rate-limited image thumbnails.
   nodes added to or removed from the root itself. `attachShadow({mode: "closed"})`
   gives an open root.
 - A `MutationObserver` receives no record when a script sets the `innerHTML` or the
-  `textContent` of an element, nor when it sets the `textContent` of a text node,
-  even with `characterData`.
+  `textContent` of an element, nor when it sets the `textContent`, `data` or
+  `nodeValue` of a text node, even with `characterData`.
 - `composedPath()` is empty for every event.
 - Nested rules in stylesheets are not supported, nor are `:has()` arguments that
   combine several elements, such as `:has(ul > li)`. In a stylesheet inside a
