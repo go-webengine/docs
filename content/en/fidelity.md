@@ -106,6 +106,11 @@ rate-limited image thumbnails.
   event leaves the shadow tree only if it is `composed`. Sibling selectors,
   `:first-child`, `:nth-child()` and CSS counters also work between the elements
   placed directly in a shadow root (engine v0.55.6).
+- **Selectors in scripts**: `querySelector`, `querySelectorAll`, `matches` and
+  `closest` throw a `SyntaxError` for an invalid selector (engine v0.55.11).
+  `:scope` matches the element the query starts from, so
+  `el.querySelectorAll(':scope > li')` finds the direct children of `el`
+  (engine v0.55.12). In a stylesheet, `:scope` is the root element.
 - **Pages that reload themselves through a ServiceWorker** (engine v0.52.0): the
   `coi-serviceworker` pattern registers a ServiceWorker, waits for
   `controllerchange` and reloads to become `crossOriginIsolated`. The page's
@@ -146,6 +151,9 @@ rate-limited image thumbnails.
   changes to the root's own children. `attachShadow({mode: "closed"})` gives an
   open root.
 - `composedPath()` is empty for every event.
+- Nested rules in stylesheets are not supported, nor are `:has()` arguments that
+  combine several elements, such as `:has(ul > li)`. In a stylesheet inside a
+  shadow tree, `:scope` does not match the host.
 - A page reloaded through a ServiceWorker is replayed once at most. If one of its
   scripts declares a top-level `const`, `let` or `class`, the second pass fails
   with "already been declared". A ServiceWorker's scope is reported, not enforced.
