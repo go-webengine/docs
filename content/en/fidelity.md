@@ -111,6 +111,10 @@ rate-limited image thumbnails.
   `:scope` matches the element the query starts from, so
   `el.querySelectorAll(':scope > li')` finds the direct children of `el`
   (engine v0.55.12). In a stylesheet, `:scope` is the root element.
+- **`innerHTML` in its element's context** (engine v0.55.13): the text is parsed
+  for the element it is set on, so table rows set on a `<tbody>` and shapes set
+  on an `<svg>` are kept. Reading `innerHTML` back gives the text of `<style>`
+  and `<script>` as written, without `&lt;` or `&amp;` in their place.
 - **Pages that reload themselves through a ServiceWorker** (engine v0.52.0): the
   `coi-serviceworker` pattern registers a ServiceWorker, waits for
   `controllerchange` and reloads to become `crossOriginIsolated`. The page's
