@@ -114,7 +114,14 @@ rate-limited image thumbnails.
 - **`innerHTML` in its element's context** (engine v0.55.13): the text is parsed
   for the element it is set on, so table rows set on a `<tbody>` and shapes set
   on an `<svg>` are kept. Reading `innerHTML` back gives the text of `<style>`
-  and `<script>` as written, without `&lt;` or `&amp;` in their place.
+  and `<script>` as written, without turning `<` into `&lt;` or `&` into `&amp;`.
+  A `<style>` inside an `<svg>` is still escaped, as the HTML standard asks.
+- **`outerHTML` and `insertAdjacentHTML`** (engine v0.55.14): setting `outerHTML`
+  replaces the element with the parsed text, and throws a
+  `NoModificationAllowedError` on the root element. `insertAdjacentHTML` throws
+  the same error when asked to insert beside the root element or beside an
+  element without a parent, and a `SyntaxError` for an unknown position. A
+  `MutationObserver` receives a record for both.
 - **Pages that reload themselves through a ServiceWorker** (engine v0.52.0): the
   `coi-serviceworker` pattern registers a ServiceWorker, waits for
   `controllerchange` and reloads to become `crossOriginIsolated`. The page's
@@ -152,8 +159,10 @@ rate-limited image thumbnails.
 - In a shadow tree, `adoptedStyleSheets` is not supported, a
   `<link rel="stylesheet">` is not fetched, and slots are not part of an event's
   path. A `MutationObserver` set on a `ShadowRoot` with `subtree` sees only the
-  changes to the root's own children. `attachShadow({mode: "closed"})` gives an
-  open root.
+  nodes added to or removed from the root itself. `attachShadow({mode: "closed"})`
+  gives an open root.
+- A `MutationObserver` receives no record when a script sets the `innerHTML` or the
+  `textContent` of an element.
 - `composedPath()` is empty for every event.
 - Nested rules in stylesheets are not supported, nor are `:has()` arguments that
   combine several elements, such as `:has(ul > li)`. In a stylesheet inside a
