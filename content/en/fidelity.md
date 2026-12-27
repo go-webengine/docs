@@ -99,6 +99,13 @@ rate-limited image thumbnails.
   loop re-cascades and re-lays-out after scripts mutate the DOM (including
   dynamically injected `<script>`/`<style>`/`<link>`), to a bounded fixpoint. The
   same JS-settled DOM drives the click hit-map.
+- **Shadow trees built by scripts** (engine v0.55.5): the page is laid out again
+  when a script changes a shadow tree. The `ShadowRoot` returned by
+  `attachShadow()` can be read, queried and changed like an element: `innerHTML`,
+  `append`, `insertBefore`, `querySelector` and event listeners, among others. An
+  event leaves the shadow tree only if it is `composed`. Sibling selectors,
+  `:first-child`, `:nth-child()` and CSS counters also work between the elements
+  placed directly in a shadow root (engine v0.55.6).
 - **Pages that reload themselves through a ServiceWorker** (engine v0.52.0): the
   `coi-serviceworker` pattern registers a ServiceWorker, waits for
   `controllerchange` and reloads to become `crossOriginIsolated`. The page's
@@ -133,6 +140,12 @@ rate-limited image thumbnails.
 - An OpenType feature is on or off: a `font-feature-settings` value above 1, which
   picks one of several alternates, only turns it on. The `font-variant` shorthand
   is not read, and the `ch` unit measures "0" without these features.
+- In a shadow tree, `adoptedStyleSheets` is not supported, a
+  `<link rel="stylesheet">` is not fetched, and slots are not part of an event's
+  path. A `MutationObserver` set on a `ShadowRoot` with `subtree` sees only the
+  changes to the root's own children. `attachShadow({mode: "closed"})` gives an
+  open root.
+- `composedPath()` is empty for every event.
 - A page reloaded through a ServiceWorker is replayed once at most. If one of its
   scripts declares a top-level `const`, `let` or `class`, the second pass fails
   with "already been declared". A ServiceWorker's scope is reported, not enforced.
