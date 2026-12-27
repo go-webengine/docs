@@ -141,9 +141,11 @@ rate-limited image thumbnails.
   picks one of several alternates, only turns it on. The `font-variant` shorthand
   is not read, and the `ch` unit measures "0" without these features.
 - In a shadow tree, `adoptedStyleSheets` is not supported, a
-  `<link rel="stylesheet">` is not fetched, `composedPath()` is empty, slots are
-  not part of an event's path, and a `MutationObserver` set on the page with
-  `subtree` does not see the changes made inside.
+  `<link rel="stylesheet">` is not fetched, and slots are not part of an event's
+  path. A `MutationObserver` set on a `ShadowRoot` with `subtree` sees only the
+  changes to the root's own children. `attachShadow({mode: "closed"})` gives an
+  open root.
+- `composedPath()` is empty for every event.
 - A page reloaded through a ServiceWorker is replayed once at most. If one of its
   scripts declares a top-level `const`, `let` or `class`, the second pass fails
   with "already been declared". A ServiceWorker's scope is reported, not enforced.
